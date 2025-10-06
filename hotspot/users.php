@@ -29,6 +29,9 @@ if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
 } else {
 
+  $getidentity = $API->comm("/system/identity/print");
+  $identity = $getidentity[0]['name'];
+
   if ($prof == "all") {
     $getuser = $API->comm("/ip/hotspot/user/print");
     $TotalReg = count($getuser);
@@ -177,6 +180,7 @@ if (!isset($_SESSION["mikhmon"])) {
   </div>
 </div>
 <div class="overflow mr-t-10 box-bordered" style="max-height: 75vh">
+  <h3><?php echo $identity; ?></h3>
 <table id="dataTable" class="table table-bordered table-hover text-nowrap">
   <thead>
   <tr>
@@ -194,8 +198,8 @@ if (!isset($_SESSION["mikhmon"])) {
   </thead>
   <tbody id="tbody">
 <?php
-  $stmt = $conn->prepare("INSERT INTO vochers(uiid,userver,uname,upass,uprofile,umacadd,uuptime,ubytesi,ubyteso,ucomment)VALUES (?, ?, ?,?, ?, ?,?, ?, ?,?)");
-  $stmt->bind_param("ssssssssss", $uid, $userver, $uname,$upass,$uprofile,$umacadd,$uuptime,$ubytesi,$ubyteso,$ucomment);
+  $stmt = $conn->prepare("INSERT INTO vochers(uiid,userver,uname,upass,uprofile,umacadd,uuptime,ubytesi,ubyteso,ucomment,router_id)VALUES (?, ?, ?, ?,?, ?, ?,?, ?, ?,?)");
+  $stmt->bind_param("sssssssssss", $uid, $userver, $uname,$upass,$uprofile,$umacadd,$uuptime,$ubytesi,$ubyteso,$ucomment,$identity);
   
       
 for ($i = 0; $i < $TotalReg; $i++) {
