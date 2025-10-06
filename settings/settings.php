@@ -18,6 +18,13 @@
 
 // hide all error
 error_reporting(0);
+include_once('./include/conn.php');
+
+$identity = $_GET['session'];
+
+
+$db = new Database();
+$conn = $db->getConnString();
 
 if (!isset($_SESSION["mikhmon"])) {
   header("Location:../admin.php?id=login");
@@ -36,9 +43,10 @@ if (!isset($_SESSION["mikhmon"])) {
     file_put_contents("./include/config.php", "$newcontent");
     echo "<script>window.location='./admin.php?id=settings&session=" . $router . "'</script>";
   }
-
+  
   if (isset($_POST['save'])) {
-
+    $stmt = $conn->prepare("INSERT INTO routers(router_identity,router_location,ip,username,psw)VALUES (?,?,?,?,?)");
+    $stmt->bind_param("sssss",$identity,$sessionName,$siphost,$suserhost,$_POST['passmik']);    
     $siphost = (preg_replace('/\s+/', '', $_POST['ipmik']));
     $suserhost = ($_POST['usermik']);
     $spasswdhost = encrypt($_POST['passmik']);
@@ -46,6 +54,7 @@ if (!isset($_SESSION["mikhmon"])) {
     $sdnsname = ($_POST['dnsname']);
     $scurrency = ($_POST['currency']);
     $sreload = ($_POST['areload']);
+    $sessionName = $_POST['sessname'];
     if ($sreload < 10) {
       $sreload = 10;
     } else {
@@ -57,13 +66,12 @@ if (!isset($_SESSION["mikhmon"])) {
     //$sinfolp = ($_POST['infolp']);
     $sidleto = ($_POST['idleto']);
 
-    $sesname = (preg_replace('/\s+/', '-', $_POST['sessname']));
-    $slivereport = ($_POST['livereport']);
 
     $search = array('1' => "$session!$iphost", "$session@|@$userhost", "$session#|#$passwdhost", "$session%$hotspotname", "$session^$dnsname", "$session&$currency", "$session*$areload", "$session($iface", "$session)$infolp", "$session=$idleto", "'$session'", "$session@!@$livereport");
 
     $replace = array('1' => "$sesname!$siphost", "$sesname@|@$suserhost", "$sesname#|#$spasswdhost", "$sesname%$shotspotname", "$sesname^$sdnsname", "$sesname&$scurrency", "$sesname*$sreload", "$sesname($siface", "$sesname)$sinfolp", "$sesname=$sidleto", "'$sesname'", "$sesname@!@$slivereport");
-
+    
+    $stmt->execute();
     for ($i = 1; $i < 15; $i++) {
       $file = file("./include/config.php");
       $content = file_get_contents("./include/config.php");
@@ -114,12 +122,14 @@ if (!isset($_SESSION["mikhmon"])) {
                 <div class="card-body">
                   <table class="table">
                     <tr>
-                      <td><?= $_session_name ?></td>
+                      <td><?= $_session_name ?> /Location</td>
                       <td><input class="form-control" id="sessname" type="text" name="sessname" title="Session Name" value="<?php if (explode("-",$session)[0] == "new") {
                                                                                                                               echo "";
                                                                                                                             } else {
                                                                                                                               echo $session;
-                                                                                                                            } ?>" required="1"/></td>
+                                      $sesname = (preg_replace('/\s+/', '-', $_POST['sessname']));
+    $slivereport = ($_POST['livereport']);
+                                                                                          } ?>" required="1"/></td>
                     </tr>
                   </table>
                 </div>
@@ -153,6 +163,7 @@ if (!isset($_SESSION["mikhmon"])) {
 						</td>
 					</tr>
 					<tr>
+
 						<td colspan="2">
 								<div class="input-group-4">
 									<input class="group-item group-item-md" type="submit" style="cursor: pointer;" name="save" value="Save"/>
